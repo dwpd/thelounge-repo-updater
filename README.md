@@ -201,26 +201,6 @@ User timers require lingering to run while logged out:
 sudo loginctl enable-linger "$USER"
 ```
 
-## Troubleshooting
-
-- **`Could not detect a directory containing static files`** — Wrangler was run
-  without a config or on a branch other than `main`. `wrangler.jsonc` exists on
-  `main`; make sure the Worker's production branch is `main` and retry.
-- **`testing` is not newer than `stable`** — expected while upstream's newest
-  pre-releases lack `.deb` assets. The log names the skipped releases.
-- **No `.deb` in testing** — no pre/rc release currently ships a package; the
-  directory is removed from the site.
-- **Push rejected (large file)** — a `.deb` got into history. Remove it with
-  `git filter-repo --path '*.deb' --invert-paths`, then push. The tool untracks
-  any tracked `.deb` automatically.
-- **Authentication fails** — configure `--credential-file`, a global credential
-  helper, or an SSH remote. Cron is non-interactive.
-- **404 for a `.deb` on the Worker** — the root `_redirects` is missing or the
-  Worker is not deployed at the expected path. Check the 302 with `curl -I`.
-- **GitHub API rate limit** — set `GITHUB_TOKEN` in the cron/systemd environment.
-- **`Malformed stanza` in apt** — one-line `deb ...` syntax in a `.sources`
-  file. Use `thelounge.sources` (deb822) or name the one-line file `.list`.
-
 ## Files
 
 | File | Purpose |
@@ -228,3 +208,4 @@ sudo loginctl enable-linger "$USER"
 | `mirror.py` | Sync, channel split, redirects, flat site, git push |
 | `install.sh` | First sync + cron/systemd installation |
 | `README.md` | This document |
+| `LICENSE` | CC0 v1.0 License |
