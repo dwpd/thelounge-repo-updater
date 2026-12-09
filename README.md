@@ -5,7 +5,7 @@ This is released under the CC0 license. Please review it if you're not familiar.
 # The Lounge .deb mirror
 
 A small, dependency-free Python tool that mirrors The Lounge's Linux `.deb`
-packages into **one flat static site**:
+packages into **one flat static site** for deployment on a cloudflare worker:
 
 ```
 index.html
@@ -28,15 +28,6 @@ testing/
 Everything is committed and pushed to **`main`**. There are no channel or
 deploy branches.
 
-Current upstream state (at the time this was written):
-
-- `stable`: **4.5.2** — `thelounge_4.5.2_all.deb`
-- `testing`: **4.5.2~rc.1** — `thelounge_4.5.2.rc.1_all.deb`
-- `v4.6.0-pre.2` and `v4.6.0-pre.1` exist but have **no `.deb` assets**, so they
-  are skipped. The tool logs this.
-- The testing RC is older than stable, so the tool warns. That is expected when
-  upstream has no newer pre-release package.
-
 ## How the channels are split
 
 - A release is **stable** when its tag is `vX.Y.Z` and GitHub does not mark it as
@@ -54,13 +45,14 @@ ordering means `4.5.2~rc.1` sorts before `4.5.2`, as intended.
 ## Quick start
 
 ```bash
-cd ~/Documents/Default\ Project/tools/thelounge-deb-mirror
+cd thelounge-deb-mirror
 
 # Sync + daily cron at 04:47
-./install.sh --credential-file ~/domains/obsidian-repo/.git/credentials
+./install.sh --credential-file /path/to/**repo**/.git/credentials
 
 # Or use a systemd user timer
-./install.sh --mode systemd --credential-file ~/domains/obsidian-repo/.git/credentials
+./install.sh --mode systemd --credential-file /path/to/**repo**/.git/credentials
+where **repo** is a valid git repo you've already configured and installed credentials to
 ```
 
 Defaults:
@@ -72,6 +64,8 @@ Defaults:
 | Channel base URL | `https://thelounge-repo.peterborough.dev/` |
 | Schedule | Daily at 04:47 |
 | Retention | 1 release per channel |
+
+This is preconfigured for my setup. Change the local repo, remote, and channel base url to match your configuration.
 
 ## Options
 
@@ -87,11 +81,13 @@ Defaults:
 | `--credential-file PATH` | none | Set the repo-local `credential.helper` to a store file |
 | `--no-git` | off | Generate files without committing/pushing |
 
+the worker-name refers to a cloudflare worker. This is coded specifically for cloudflare integration.
+
 `GITHUB_TOKEN` / `GH_TOKEN` raise the GitHub API rate limit.
 
 ## Git automation
 
-On every run:
+On every run the tool will:
 
 1. Fetch `origin`, reset `main` to `origin/main`, and clean untracked files.
 2. Regenerate the flat site and both channel directories.
@@ -205,7 +201,7 @@ sudo loginctl enable-linger "$USER"
 
 | File | Purpose |
 | --- | --- |
-| `mirror.py` | Sync, channel split, redirects, flat site, git push |
+| `mirror.py` | the tool itself |
 | `install.sh` | First sync + cron/systemd installation |
 | `README.md` | This document |
 | `LICENSE` | CC0 v1.0 License |
