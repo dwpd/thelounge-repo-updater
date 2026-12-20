@@ -1,3 +1,5 @@
+### Archived due to generic tool release.
+
 **note: this was vibe coded using DeepSeek v4.1 flash 1017**  
 Human review was performed.  
 This is released under the CC0 license. Please review it if you're not familiar.  
